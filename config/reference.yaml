@@ -1,0 +1,38 @@
+# Isaac Lab ankle actuator that the deployed policy was trained with.
+# Source (2026-11-25):
+#   igris_lab/.../assets/robots/igris_c.py  IGRISC_ROBROSLAB_ACTUATOR_CFG  (gains = action.yaml joint_kp/kd)
+#   igris_lab/.../assets/robots/robros.py   "PLA" DelayedDCMotorWithSlackCfg (armature, friction, slack, limits)
+#   igris_lab/.../tasks/twist_tracking/twist_tracking_env_cfg.py (dt, decimation, delay, DR)
+# Axis order everywhere: [pitch, roll].
+sim_dt: 0.005            # physics step [s]
+decimation: 4            # policy period = 0.02 s (50 Hz)
+kp: [93.373568, 77.634366]
+kd: [14.863025, 12.355893]
+armature: [0.14, 0.12]
+foot_inertia: [0.003, 0.0017]     # MJCF igris_c_v2_original, about the ankle axes
+static_friction: [0.5, 0.5]       # PhysX joint static friction effort [Nm]
+dynamic_friction: [0.0, 0.0]      # not set in the PLA cfg -> PhysX default 0 (verify with the Isaac bench, docs/TODO.md)
+viscous_friction: [0.1, 0.1]
+# Foot gravity in the hanging bench pose (shank vertical, foot free), same MJCF numbers as config/plant_sim.yaml.
+# Isaac Lab simulates gravity on the foot; the replica must see the same load as the real bench (12-04).
+foot_gravity_stiffness: [0.21, 0.05]   # m g d, foot COM below the axis [Nm/rad]
+foot_gravity_bias: [0.16, 0.0]         # m g x, foot COM ahead of the axis [Nm]
+effort_limit: [163.1163, 148.7251]
+saturation_scale: 1.5             # _DC_MOTOR_STALL_SCALE
+velocity_limit: [18.1383, 19.8934]
+# nominal reference = DR off
+nominal:
+  delay_steps: 1                  # physics steps (5 ms)
+  slack_half_gap: [0.0, 0.0]
+# training distribution (randomised per reset)
+randomization:
+  kp_scale: [0.8, 1.2]
+  kd_scale: [0.6, 1.4]
+  friction_scale: [0.6, 1.4]
+  armature_scale: [0.6, 1.4]
+  delay_steps: [1, 4]             # 5-20 ms
+  slack_half_gap_max: [0.04, 0.03]
+envelope:
+  samples: 300
+  percentiles: [0, 100]          # full training range: the nominal (no slack) sits at the edge of the distribution
+  seed: 0

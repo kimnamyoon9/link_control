@@ -1,0 +1,35 @@
+source: identified from hanging logs (real, left ankle)
+Ts: 0.002
+axes:
+  pitch:
+    J: 0.08687365283376501
+    B: 0.8219159634979236
+    k: 0.21050220312183743
+    delay_steps: 6
+    coulomb: 1.4387500151029693
+    selected: 'J: sine FRF, friction/gravity: triangle'
+    sine_time:
+      J: 0.08974048528959393
+      B: 0.0335472189428647
+      k: 2.1534013387213258
+      delay_steps: 1
+      coulomb: 1.7496320997699208
+      fit_val: 36.10366050965561
+    B_safety: 0.8219159634979236
+    gravity_bias: 0.10188803310104572
+  roll:
+    J: 0.06070156250514027
+    B: 0.6832709706917564
+    k: 0.2762291592708354
+    delay_steps: 6
+    coulomb: 1.4113065395714774
+    selected: 'J: sine FRF, friction/gravity: triangle'
+    sine_time:
+      J: 0.07069948520281831
+      B: 0.08785416444840224
+      k: 0.8872538335420984
+      delay_steps: 1
+      coulomb: 1.2227874384356578
+      fit_val: -2.35346103837788
+    B_safety: 0.6832709706917564
+    gravity_bias: 0.002928405813309491

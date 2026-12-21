@@ -1,0 +1,17 @@
+# Design model from the real-robot estimates (user, 2026-11-25, joint space, hanging logs).
+#   Coulomb     L 1.38 / 1.39, R 1.39 / 1.26 Nm (pitch / roll), +-0.03-0.08
+#   viscous     0 (<= 0.15)
+#   static      ~1.6 Nm (~1.3 x Coulomb, Stribeck, low-speed curve)
+#   armature    0.082 / 0.069 (spec 0.077 / 0.064, 6-8 % agreement)
+# J = armature + foot inertia (MJCF 0.003 / 0.0017).
+# B = measured viscous 0 + safety motor damping sent with torque commands (robot.yaml safety_kd 0.5 -> J_a^T kd J_a
+#     = 0.82 / 0.68 at zero pose).  k = foot gravity (m g d, MJCF estimate).
+# delay_steps 6 (12-18): torque_mode_check lag 12-16 ms on IG12 = loop delay 5-7 steps (was 2 = 4 ms assumed,
+#   unstable for pd / pd+dob / lqr at the real delay). Keeps the README fallback (make_gains --model model_measured.yaml) safe.
+# Design is for the LEFT ankle (experiment side); the right ankle's Coulomb is in `right_coulomb`.
+source: "measured (real-robot estimates 2026-11-25, left ankle)"
+Ts: 0.002
+axes:
+  pitch: {J: 0.085, B: 0.82, k: 0.21, delay_steps: 6, coulomb: 1.38, static: 1.6, viscous: 0.0}
+  roll:  {J: 0.0707, B: 0.68, k: 0.05, delay_steps: 6, coulomb: 1.39, static: 1.6, viscous: 0.0}
+right_coulomb: {pitch: 1.39, roll: 1.26}

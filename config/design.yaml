@@ -1,0 +1,37 @@
+# Design specifications for scripts/make_gains.py. Every number here has a reason in docs/plan.md.
+Ts: 0.002                      # control period [s] (500 Hz)
+u_max: [20.0, 20.0]            # joint torque budget used by Bryson's rule and the output clamp [Nm]
+pole_placement:
+  delay_state_poles: [0.02, 0.03, 0.04, 0.05]   # z-plane poles for the input-delay states
+observer:
+  speed_factor: 4.0            # observer poles = controller poles x factor (continuous)
+lqr:
+  e_max_deg: 0.4               # Q: 1/e_max^2 on q - q_ref
+  v_max: 0.5                   # Q: 1/v_max^2 on qdot - qdot_ref [rad/s]
+  integral_time: 0.5           # weight on the integral state so that it acts over ~this time [s]
+  xi_limit: 0.05               # anti-windup clamp on the integral state [rad s]
+  r_scale: auto                # R = r_scale / u_max^2; auto = smallest candidate that is stable over robust_box
+  r_candidates: [1, 2, 3, 5, 10, 20, 50]
+  robust_box:                  # delay = design nd -2..+2 steps (>= 1) and inertia x0.7-1.6 around the identified model
+    J_scales: [0.7, 1.0, 1.3, 1.6]
+    delay_offsets: [-2, -1, 0, 1, 2]   # nd 2 -> 1-4 steps (same as before), nd 6 (DELAY_MS=12) -> 4-8 steps
+    margin: 0.001
+pd_predictor:                  # 12-18: IG12 torque loop delay 5-7 steps; plain Isaac PD unstable from 3 steps
+  from_delay_steps: 3          # pd / pd+dob* / pd+fflog act on the nd-step-ahead predicted state (design.pd_predictor)
+kalman:
+  q_angle: 1.0e-10             # process noise on q per step
+  q_velocity: 1.0e-4           # on qdot per step
+  q_disturbance: 1.0           # random-walk variance of d per second [Nm^2/s]
+  r_encoder: 1.2e-9            # encoder noise variance [rad^2] (~0.002 deg)^2
+  include_backlash: true       # add b^2/12 to R
+  backlash_gap_deg: 2.5
+dob:
+  cutoff_hz: [2, 5, 10, 20, 40]
+  default_cutoff_hz: 10
+  zeta: 0.7
+  d_max: 15.0                  # clamp on the estimated disturbance [Nm]
+  nominal: identified          # identified | isaac
+friction_ff:                   # MEC799 P2 Lec7 Fig. 3: Coulomb feedforward on the desired velocity (12-14)
+  scale: 1.0                   # fc = scale x model coulomb (real friction, which Isaac does not have)
+  eps: 0.02                    # tanh width [rad/s]: smooth sign(qd_r)
+  apply_to: [lqr, lqg, lqg_noBL, dob]   # dob = every +dob variant; pd, pp, obs_pp stay without it

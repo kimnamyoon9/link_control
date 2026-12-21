@@ -1,0 +1,42 @@
+# Real robot (DDS) settings for link_controller/backends.py. Values copied from igris_c_gmt_public_joint
+# action.yaml / parallel_linkage.yaml and hangman/real/robot_limits.json (2026-11-25).
+dds:                         # IG12 (hangman/README.md): domain 2, namespace igris_c_IG12,
+  domain: 2                  #   CYCLONEDDS_URI=file://$HOME/.cyclonedds.xml (eno1)
+  namespace: igris_c_IG12    # rehearsal with hang_sim_bridge: --domain 37 + hangman/real/cyclonedds_lo.xml
+  quat_order: wxyz
+  cyclonedds_xml: null       # path to an XML passed to ChannelFactory.Init (null: use CYCLONEDDS_URI)
+slots:                       # SDK slot order: Out (pitch-heavy rod), In
+  left_ankle: [7, 8]
+  right_ankle: [13, 14]
+motor_position_min: {left_ankle: [-0.63, -0.618], right_ankle: [-0.63, -0.618]}
+motor_position_max: {left_ankle: [0.609, 0.524], right_ankle: [0.609, 0.524]}
+torque_match:                # baseline C0 (current deployment), action.yaml parallel_joint_control
+  motor_kp_range: [20.0, 160.0]
+  motor_kd_range: [1.0, 20.0]
+  max_motor_position_error_rad: 0.35
+  update_period: 0.02        # once per policy action (50 Hz)
+safety:
+  torque_fraction: 0.3       # fraction of motor_torque_limit allowed (raise step by step)
+  motor_torque_limit: 90.0
+  joint_torque_limit: 25.0   # clamp on the controller output [Nm]
+  max_tracking_error_deg: 10.0
+  tracking_error_time_s: 0.3   # abort only if the error persists (a 10 deg reference step is legal)
+  motor_limit_margin: 0.03   # [rad] stop when a motor gets this close to its limit
+  stale_state_s: 0.02        # LowState older than this is counted as a late sample (warning)
+  stale_abort_s: 0.1         # ... and older than this aborts (single 20-30 ms gaps happen, seen in the bridge rehearsal)
+  max_temp_c: 75.0
+  invalid_temp_c: 150.0
+  safety_kd: 0.5             # small motor damping sent together with torque commands [Nm s/rad]
+hold:                        # all other joints hold their start pose with these gains (robot_limits.json)
+  ramp_s: 1.0
+  settle_s: 2.0
+joint_limits:                # action.yaml joint_position_min/max (LAP, LAR / RAP, RAR) [rad], order [pitch, roll]
+  left_ankle: {min: [-0.686657, -0.338874], max: [0.620957, 0.369274]}
+  right_ankle: {min: [-0.686657, -0.369274], max: [0.620957, 0.338874]}
+gui:                         # scripts/gui.py + link_controller/live.py
+  joint_limit_margin: 0.05   # targets are clamped this far inside joint_limits [rad]
+  consistency_tolerance_rad: 0.035   # |FK_ours(firmware joint) - motor| like ParallelJointController (abort)
+  heartbeat_timeout_s: 1.0   # GUI silent this long while ACTIVE -> HOLD
+  move_speed: 0.3            # HOLD "move to" joint speed [rad/s]
+  record_split_s: 600        # a recording is saved and restarted every 10 min
+  telemetry_seconds: 30      # shared ring buffer length for the plots

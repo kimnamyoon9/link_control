@@ -1,0 +1,48 @@
+# IGRIS-C parallel-linkage geometry (metres), extracted from
+# igris_deploy/sim/assets/mujoco/igris_c_v2_parallel.xml (equality "connect"
+# constraints + Link_*_Flange_* / Link_*_Parallel_* bodies).
+#
+# Every motor is a crank rotating about its local y axis:
+#   pivot  : flange joint origin in the crank parent frame
+#            (Link_Knee_Pitch_* for ankles, Link_Waist_Pitch = pelvis for waist)
+#   crank  : rod ball-joint centre in the flange frame (Link_*_Parallel_* body pos)
+#   anchor : rod end point in the output link frame
+#            (Link_Ankle_Roll_* for ankles, Link_Waist_Yaw for waist)
+#   length : rod length = |eq anchor in rod frame|
+#
+# Motor order inside a group = SDK slot order:
+#   waist       slots 1, 2   : Joint_Waist_Flange_Left, Joint_Waist_Flange_Right
+#   left ankle  slots 7, 8   : Joint_Ankle_Flange_Out_Left, Joint_Ankle_Flange_In_Left
+#   right ankle slots 13, 14 : Joint_Ankle_Flange_Out_Right, Joint_Ankle_Flange_In_Right
+# Joint order inside a group = SDK slot order:
+#   waist (roll, pitch), ankles (pitch, roll)
+#
+# Verified against the MJCF exact model: 400 random poses per group, max error
+# 0.000000 deg. Actuation Jacobian at zero: ankle [[0.9066, 0.8266],
+# [0.9066, -0.8266]], waist [[-1.8091, -1.0], [1.8091, -1.0]].
+parallel_linkage:
+  waist:
+    kind: waist
+    roll_origin_in_yaw: [0.05, 0.0, -0.026]
+    pitch_origin_in_roll: [0.0, 0.0, -0.04]
+    motors:
+      - {pivot: [0.0, 0.0905, 0.0], crank: [-0.05167, 0.0, -0.00587],
+         anchor: [0.0, 0.094, -0.012], length: 0.05999546482860184}
+      - {pivot: [0.0, -0.0905, 0.0], crank: [-0.05167, 0.0, -0.00587],
+         anchor: [0.0, -0.094, -0.012], length: 0.05999546482860184}
+  left_ankle:
+    kind: ankle
+    pitch_origin_in_knee: [0.005, 0.0, -0.34]
+    motors:
+      - {pivot: [0.005, 0.03775, -0.08], crank: [-0.0375, 0.0, -0.00011],
+         anchor: [-0.034, 0.031, 0.0], length: 0.2600012011510716}
+      - {pivot: [0.005, -0.03775, -0.188], crank: [-0.0375, 0.0, -0.00019],
+         anchor: [-0.034, -0.031, 0.0], length: 0.15200029144708901}
+  right_ankle:
+    kind: ankle
+    pitch_origin_in_knee: [0.005, 0.0, -0.34]
+    motors:
+      - {pivot: [0.005, -0.03775, -0.08], crank: [-0.0375, 0.0, -0.00011],
+         anchor: [-0.034, -0.031, 0.0], length: 0.2600012011510716}
+      - {pivot: [0.005, 0.03775, -0.188], crank: [-0.0375, 0.0, -0.00019],
+         anchor: [-0.034, 0.031, 0.0], length: 0.15200029144708901}

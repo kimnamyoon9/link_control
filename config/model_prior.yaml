@@ -1,0 +1,8 @@
+# Design model before bench identification (replaced by config/model_identified.yaml from scripts/sysid_fit.py).
+# G(s) = exp(-s*nd*Ts) / (J s^2 + B s + k),   input = joint torque [Nm], output = joint angle [rad]
+source: "prior (11-15 hanging-log LS, armature 0.085-0.09, viscous ~0.2, delay sweep ~4 ms)"
+Ts: 0.002
+# B includes the safety motor damping sent with torque commands (robot.yaml safety_kd 0.5 -> J_a^T kd J_a = 0.82 / 0.68)
+axes:
+  pitch: {J: 0.093, B: 1.02, k: 0.21, delay_steps: 2, coulomb: 1.25}
+  roll:  {J: 0.077, B: 0.88, k: 0.05, delay_steps: 2, coulomb: 1.10}
